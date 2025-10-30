@@ -98,19 +98,14 @@ function establish_db_link($dblinkname = "readwrite") {
 	}
 
 	// Connect to database
-	if (!$dblink[$dblinkname] = mysql_connect($dbhost, $dbuser, $dbpass, true)) {
+	if (!$dblink[$dblinkname] = mysqli_connect($dbhost, $dbuser, $dbpass, $dbname)) {
 		$msg = elgg_echo('DatabaseException:WrongCredentials',
 				array($dbuser, $dbhost, "****"));
 		throw new DatabaseException($msg);
 	}
 
-	if (!mysql_select_db($dbname, $dblink[$dblinkname])) {
-		$msg = elgg_echo('DatabaseException:NoConnect', array($dbname));
-		throw new DatabaseException($msg);
-	}
-
 	// Set DB for UTF8
-	mysql_query("SET NAMES utf8");
+	mysqli_query($dblink[$dblinkname], "SET NAMES utf8");
 
 	$db_cache_off = FALSE;
 	if (isset($CONFIG->db_disable_query_cache)) {
@@ -226,7 +221,7 @@ function get_db_link($dblinktype) {
  */
 function explain_query($query, $link) {
 	if ($result = execute_query("explain " . $query, $link)) {
-		return mysql_fetch_object($result);
+		return mysqli_fetch_object($result);
 	}
 
 	return FALSE;
@@ -252,10 +247,10 @@ function execute_query($query, $dblink) {
 
 	$dbcalls++;
 
-	$result = mysql_query($query, $dblink);
+	$result = mysqli_query($dblink, $query);
 
-	if (mysql_errno($dblink)) {
-		throw new DatabaseException(mysql_error($dblink) . "\n\n QUERY: " . $query);
+	if (mysqli_errno($dblink)) {
+		throw new DatabaseException(mysqli_error($dblink) . "\n\n QUERY: " . $query);
 	}
 
 	return $result;
@@ -394,7 +389,7 @@ function elgg_query_runner($query, $callback = null, $single = false) {
 		// @todo check profiling to see if this needs to be broken out into
 		// explicit cases instead of checking in the interation.
 		$is_callable = is_callable($callback);
-		while ($row = mysql_fetch_object($result)) {
+		while ($row = mysqli_fetch_object($result)) {
 			if ($is_callable) {
 				$row = $callback($row);
 			}
@@ -444,7 +439,7 @@ function insert_data($query) {
 	elgg_log("Query cache invalidated");
 
 	if (execute_query("$query", $dblink)) {
-		return mysql_insert_id($dblink);
+		return mysqli_insert_id($dblink);
 	}
 
 	return FALSE;
@@ -498,7 +493,7 @@ function delete_data($query) {
 	}
 
 	if (execute_query("$query", $dblink)) {
-		return mysql_affected_rows($dblink);
+		return mysqli_affected_rows($dblink);
 	}
 
 	return FALSE;
@@ -567,7 +562,7 @@ function optimize_table($table) {
  * @return string Database error message
  */
 function get_db_error($dblink) {
-	return mysql_error($dblink);
+	return mysqli_error($dblink);
 }
 
 /**
@@ -656,7 +651,8 @@ function sanitise_string_special($string, $extra_escapeable = '') {
 function sanitise_string($string) {
 	// @todo does this really need the trim?
 	// there are times when you might want trailing / preceeding white space.
-	return mysql_real_escape_string(trim($string));
+	$dblink = get_db_link('read');
+	return mysqli_real_escape_string($dblink, trim($string));
 }
 
 /**

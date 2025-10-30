@@ -24,8 +24,9 @@ $query = "SELECT guid FROM {$CONFIG->dbprefix}entities e
 				AND md.name_id = $validated_id
 				AND md.value_id = $one_id)";
 
-$user_guids = mysql_query($query);
-while ($user_guid = mysql_fetch_object($user_guids)) {
+$dblink = get_db_link('read');
+$user_guids = mysqli_query($dblink, $query);
+while ($user_guid = mysqli_fetch_object($user_guids)) {
 	create_metadata($user_guid->guid, 'validated', false, '', 0, ACCESS_PUBLIC, false);
 }
 

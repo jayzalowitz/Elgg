@@ -19,7 +19,7 @@
 function get_dir_size($dir, $totalsize = 0) {
 	$handle = @opendir($dir);
 	while ($file = @readdir ($handle)) {
-		if (eregi("^\.{1,2}$", $file)) {
+		if (preg_match("/^\.{1,2}$/i", $file)) {
 			continue;
 		}
 		if (is_dir($dir . $file)) {

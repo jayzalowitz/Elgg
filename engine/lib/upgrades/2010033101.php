@@ -14,16 +14,15 @@ if ($dbversion < 2009100701) {
 	// to run this upgrade because the strings are already stored correctly.
 
 	// start a new link to the DB to see what its defaults are.
-	$link = mysql_connect($CONFIG->dbhost, $CONFIG->dbuser, $CONFIG->dbpass, TRUE);
-	mysql_select_db($CONFIG->dbname, $link);
+	$link = mysqli_connect($CONFIG->dbhost, $CONFIG->dbuser, $CONFIG->dbpass, $CONFIG->dbname);
 
 	$q = "SHOW VARIABLES LIKE 'character_set_client'";
-	$r = mysql_query($q);
-	$client = mysql_fetch_assoc($r);
+	$r = mysqli_query($link, $q);
+	$client = mysqli_fetch_assoc($r);
 
 	$q = "SHOW VARIABLES LIKE 'character_set_connection'";
-	$r = mysql_query($q);
-	$connection = mysql_fetch_assoc($r);
+	$r = mysqli_query($link, $q);
+	$connection = mysqli_fetch_assoc($r);
 
 	// only run upgrade if not already talking utf8.
 	if ($client['Value'] != 'utf8' && $connection['Value'] != 'utf8') {

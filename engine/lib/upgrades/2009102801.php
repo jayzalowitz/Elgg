@@ -206,9 +206,10 @@ global $DB_QUERY_CACHE, $DB_PROFILE, $ENTITY_CACHE;
 /**
 	Upgrade file locations
  */
-$users = mysql_query("SELECT guid, username
+$dblink = get_db_link('read');
+$users = mysqli_query($dblink, "SELECT guid, username
 	FROM {$CONFIG->dbprefix}users_entity WHERE username != ''");
-while ($user = mysql_fetch_object($users)) {
+while ($user = mysqli_fetch_object($users)) {
 	$DB_QUERY_CACHE = $DB_PROFILE = $ENTITY_CACHE = array();
 
 	$to = $CONFIG->dataroot . user_file_matrix($user->guid);

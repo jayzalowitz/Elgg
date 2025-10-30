@@ -11,7 +11,7 @@
 
 // YYYYMMDD = Elgg Date
 // XX = Interim incrementer
-$version = 2011032000;
+$version = 2011032001;
 
 // Human-friendly version name
-$release = '1.8-svn';
+$release = '1.8-svn-php8-compatible';

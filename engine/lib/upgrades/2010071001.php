@@ -31,9 +31,10 @@ function user_file_matrix_2010071001($guid) {
 $sizes = array('large', 'medium', 'small', 'tiny', 'master', 'topbar');
 
 global $DB_QUERY_CACHE, $DB_PROFILE, $ENTITY_CACHE, $CONFIG;
-$users = mysql_query("SELECT guid, username FROM {$CONFIG->dbprefix}users_entity
+$dblink = get_db_link('read');
+$users = mysqli_query($dblink, "SELECT guid, username FROM {$CONFIG->dbprefix}users_entity
 	WHERE username != ''");
-while ($user = mysql_fetch_object($users)) {
+while ($user = mysqli_fetch_object($users)) {
 	$DB_QUERY_CACHE = $DB_PROFILE = $ENTITY_CACHE = array();
 
 	$user_directory = user_file_matrix_2010071001($user->guid);

@@ -29,7 +29,7 @@ function elgg_parse_str($str) {
 
 
 /**
- * Wrapper function for mb_split(). Falls back to split() if
+ * Wrapper function for mb_split(). Falls back to preg_split() if
  * mb_split() isn't available.  Parameters are passed to the
  * wrapped function in the same order they are passed to this
  * function.
@@ -42,7 +42,12 @@ function elgg_split() {
 	if (is_callable('mb_split')) {
 		return call_user_func_array('mb_split', $args);
 	}
-	return call_user_func_array('split', $args);
+	// Use preg_split instead of deprecated split()
+	// split() used POSIX regex, preg_split uses PCRE, so wrap pattern in delimiters
+	if (isset($args[0])) {
+		$args[0] = '/' . $args[0] . '/';
+	}
+	return call_user_func_array('preg_split', $args);
 }
 
 /**

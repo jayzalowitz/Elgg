@@ -17,29 +17,24 @@
 
 // Get dataroot
 require_once(dirname(dirname(__FILE__)) . '/settings.php');
-$mysql_dblink = mysql_connect($CONFIG->dbhost, $CONFIG->dbuser, $CONFIG->dbpass, true);
+$mysql_dblink = mysqli_connect($CONFIG->dbhost, $CONFIG->dbuser, $CONFIG->dbpass, $CONFIG->dbname);
 if (!$mysql_dblink) {
 	echo 'Cache error: unable to connect to database server';
-	exit;
-}
-
-if (!mysql_select_db($CONFIG->dbname, $mysql_dblink)) {
-	echo 'Cache error: unable to connect to Elgg database';
 	exit;
 }
 
 $query = "select name, value from {$CONFIG->dbprefix}datalists
 		where name in ('dataroot', 'simplecache_enabled')";
 
-$result = mysql_query($query, $mysql_dblink);
+$result = mysqli_query($mysql_dblink, $query);
 if (!$result) {
 	echo 'Cache error: unable to get the data root';
 	exit;
 }
-while ($row = mysql_fetch_object($result)) {
+while ($row = mysqli_fetch_object($result)) {
 	${$row->name} = $row->value;
 }
-mysql_free_result($result);
+mysqli_free_result($result);
 
 
 $dirty_request = $_GET['request'];
@@ -83,7 +78,7 @@ if (file_exists($filename)) {
 	$contents = file_get_contents($filename);
 } else {
 	// someone trying to access a non-cached file or a race condition with cache flushing
-	mysql_close($mysql_dblink);
+	mysqli_close($mysql_dblink);
 	require_once(dirname(dirname(__FILE__)) . "/start.php");
 	elgg_regenerate_simplecache();
 

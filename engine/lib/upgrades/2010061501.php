@@ -12,16 +12,15 @@ $dbversion = (int) datalist_get('version');
 
 if ($dbversion < 2009100701) {
 	// start a new link to the DB to see what its defaults are.
-	$link = mysql_connect($CONFIG->dbhost, $CONFIG->dbuser, $CONFIG->dbpass, TRUE);
-	mysql_select_db($CONFIG->dbname, $link);
+	$link = mysqli_connect($CONFIG->dbhost, $CONFIG->dbuser, $CONFIG->dbpass, $CONFIG->dbname);
 
 	$q = "SHOW VARIABLES LIKE 'character_set_client'";
-	$r = mysql_query($q);
-	$client = mysql_fetch_assoc($r);
+	$r = mysqli_query($link, $q);
+	$client = mysqli_fetch_assoc($r);
 
 	$q = "SHOW VARIABLES LIKE 'character_set_connection'";
-	$r = mysql_query($q);
-	$connection = mysql_fetch_assoc($r);
+	$r = mysqli_query($link, $q);
+	$connection = mysqli_fetch_assoc($r);
 
 	// only run upgrade if not already talking utf8
 	if ($client['Value'] != 'utf8' && $connection['Value'] != 'utf8') {
@@ -52,15 +51,14 @@ if ($dbversion < 2009100701) {
 			Upgrade file locations
 		 */
 		// new connection to force into utf8 mode to get the old name
-		$link = mysql_connect($CONFIG->dbhost, $CONFIG->dbuser, $CONFIG->dbpass, TRUE);
-		mysql_select_db($CONFIG->dbname, $link);
+		$link = mysqli_connect($CONFIG->dbhost, $CONFIG->dbuser, $CONFIG->dbpass, $CONFIG->dbname);
 
 		// must be the first command
-		mysql_query("SET NAMES utf8");
+		mysqli_query($link, "SET NAMES utf8");
 
-		$users = mysql_query("SELECT guid, username FROM {$CONFIG->dbprefix}users_entity
-			WHERE username != ''", $link);
-		while ($user = mysql_fetch_object($users)) {
+		$users = mysqli_query($link, "SELECT guid, username FROM {$CONFIG->dbprefix}users_entity
+			WHERE username != ''");
+		while ($user = mysqli_fetch_object($users)) {
 			$DB_QUERY_CACHE = $DB_PROFILE = $ENTITY_CACHE = array();
 
 			$to = $CONFIG->dataroot . user_file_matrix($user->guid);

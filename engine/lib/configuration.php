@@ -182,8 +182,8 @@ function verify_installation() {
 			throw new DatabaseException();
 		}
 
-		mysql_query("SELECT value FROM {$CONFIG->dbprefix}datalists WHERE name = 'installed'", $dblink);
-		if (mysql_errno($dblink) > 0) {
+		mysqli_query($dblink, "SELECT value FROM {$CONFIG->dbprefix}datalists WHERE name = 'installed'");
+		if (mysqli_errno($dblink) > 0) {
 			throw new DatabaseException();
 		}
 
